@@ -1,0 +1,325 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What's for Dinner?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF8BA7;   /* Salmon Pink */
+            --secondary: #FFC6C7; /* Pale Pink */
+            --accent: #FAEEE7;    /* Cream */
+            --text: #33272a;      /* Dark Brown */
+            --cheap: #FFC069;     /* Orange */
+            --healthy: #95DE64;   /* Green */
+            --fancy: #B37FEB;     /* Purple */
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--accent);
+            background-image: radial-gradient(var(--secondary) 2px, transparent 2px);
+            background-size: 30px 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text);
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(255, 139, 167, 0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            border: 4px dashed var(--primary);
+            position: relative;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        p.subtitle {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 1.5rem;
+        }
+
+        /* The Display Box */
+        .display-area {
+            background-color: var(--accent);
+            height: 180px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s;
+            overflow: hidden;
+        }
+
+        .food-icon {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .food-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Filters */
+        .filter-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: block;
+            font-weight: 600;
+        }
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            border: 2px solid #eee;
+            background: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            color: #888;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Active Filter Styles */
+        .filter-btn.active.cheap { background: var(--cheap); color: white; border-color: var(--cheap); }
+        .filter-btn.active.healthy { background: var(--healthy); color: white; border-color: var(--healthy); }
+        .filter-btn.active.fancy { background: var(--fancy); color: white; border-color: var(--fancy); }
+        .filter-btn.active.all { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Spin Button */
+        .spin-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            background-color: var(--primary);
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #d66f8a; /* 3D effect */
+            transition: all 0.1s;
+        }
+
+        .spin-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #d66f8a;
+        }
+
+        .spin-btn:disabled {
+            background-color: #ccc;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Animation Classes */
+        .pop {
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .shake {
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(2deg); }
+            75% { transform: rotate(-2deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>What's for Dinner?</h1>
+    <p class="subtitle">Stop arguing, start eating.</p>
+
+    <div class="display-area" id="displayArea">
+        <span class="food-icon" id="iconDisplay">🍽️</span>
+        <span class="food-name" id="textDisplay">Spin to decide!</span>
+    </div>
+
+    <span class="filter-label">Pick a Vibe</span>
+    <div class="filters">
+        <button class="filter-btn active all" onclick="setFilter('all', this)">All</button>
+        <button class="filter-btn cheap" onclick="setFilter('cheap', this)">Cheap 🌮</button>
+        <button class="filter-btn healthy" onclick="setFilter('healthy', this)">Healthy 🥗</button>
+        <button class="filter-btn fancy" onclick="setFilter('fancy', this)">Fancy 🍷</button>
+    </div>
+
+    <button class="spin-btn" id="spinBtn" onclick="spinRoulette()">SPIN IT!</button>
+</div>
+
+<script>
+    // --- 1. The Database ---
+    // You can add your own favorites here!
+    const dinnerOptions = [
+        // Cheap
+        { name: "Taco Bell", type: "cheap", icon: "🌮" },
+        { name: "McDonald's", type: "cheap", icon: "🍟" },
+        { name: "Pizza Slice", type: "cheap", icon: "🍕" },
+        { name: "Instant Ramen", type: "cheap", icon: "🍜" },
+        { name: "Diner Burger", type: "cheap", icon: "🍔" },
+        
+        // Healthy
+        { name: "Poke Bowl", type: "healthy", icon: "🥣" },
+        { name: "Greek Salad", type: "healthy", icon: "🥗" },
+        { name: "Sushi Rolls", type: "healthy", icon: "🍣" },
+        { name: "Grilled Chicken", type: "healthy", icon: "🍗" },
+        { name: "Smoothie Bowl", type: "healthy", icon: "🍓" },
+
+        // Fancy
+        { name: "Steakhouse", type: "fancy", icon: "🥩" },
+        { name: "Italian Bistro", type: "fancy", icon: "🍝" },
+        { name: "Lobster Dinner", type: "fancy", icon: "🦞" },
+        { name: "French Cuisine", type: "fancy", icon: "🍷" },
+        { name: "Oyster Bar", type: "fancy", icon: "🦪" }
+    ];
+
+    // --- 2. State Management ---
+    let currentFilter = 'all';
+    let isSpinning = false;
+
+    // --- 3. Functions ---
+
+    function setFilter(type, btnElement) {
+        if (isSpinning) return; // Prevent changing filters while spinning
+
+        currentFilter = type;
+
+        // Visual update for buttons
+        const buttons = document.querySelectorAll('.filter-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        // Visual feedback in display area
+        const displayArea = document.getElementById('displayArea');
+        const textDisplay = document.getElementById('textDisplay');
+        const iconDisplay = document.getElementById('iconDisplay');
+        
+        displayArea.classList.add('pop');
+        textDisplay.innerText = "Ready to Spin!";
+        iconDisplay.innerText = type === 'all' ? '🍽️' : 
+                                type === 'cheap' ? '💸' : 
+                                type === 'healthy' ? '🥑' : '✨';
+
+        setTimeout(() => displayArea.classList.remove('pop'), 300);
+    }
+
+    function spinRoulette() {
+        if (isSpinning) return;
+        
+        // 1. Filter the list
+        const filteredList = currentFilter === 'all' 
+            ? dinnerOptions 
+            : dinnerOptions.filter(item => item.type === currentFilter);
+
+        if (filteredList.length === 0) {
+            alert("No options found for this category!");
+            return;
+        }
+
+        // 2. Start Spinning State
+        isSpinning = true;
+        const spinBtn = document.getElementById('spinBtn');
+        const displayArea = document.getElementById('displayArea');
+        const textDisplay = document.getElementById('textDisplay');
+        const iconDisplay = document.getElementById('iconDisplay');
+
+        spinBtn.disabled = true;
+        spinBtn.innerText = "Deciding...";
+        displayArea.classList.add('shake'); // Add shake effect
+
+        // 3. Fast Shuffle Animation
+        let counter = 0;
+        const totalShuffles = 20; // How many times it flips before stopping
+        const speed = 100; // Speed of flip in ms
+
+        const interval = setInterval(() => {
+            // Pick a random item just for visual effect
+            const randomTemp = filteredList[Math.floor(Math.random() * filteredList.length)];
+            textDisplay.innerText = randomTemp.name;
+            iconDisplay.innerText = randomTemp.icon;
+            
+            counter++;
+
+            // 4. Stop and Land on Winner
+            if (counter >= totalShuffles) {
+                clearInterval(interval);
+                finalizeChoice(filteredList);
+            }
+        }, speed);
+    }
+
+    function finalizeChoice(list) {
+        const winner = list[Math.floor(Math.random() * list.length)];
+        const displayArea = document.getElementById('displayArea');
+        const textDisplay = document.getElementById('textDisplay');
+        const iconDisplay = document.getElementById('iconDisplay');
+        const spinBtn = document.getElementById('spinBtn');
+
+        // Stop shaking
+        displayArea.classList.remove('shake');
+        
+        // Show winner with pop animation
+        textDisplay.innerText = winner.name;
+        iconDisplay.innerText = winner.icon;
+        
+        // Re-trigger CSS animation
+        displayArea.classList.remove('pop');
+        void displayArea.offsetWidth; // Trigger reflow
+        displayArea.classList.add('pop');
+
+        // Reset Button
+        isSpinning = false;
+        spinBtn.disabled = false;
+        spinBtn.innerText = "Spin Again?";
+    }
+</script>
+
+</body>
+</html>
